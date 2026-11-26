@@ -49,6 +49,7 @@ next-env.d.ts
 # local agent & non-core files
 AGENTS.md
 .agents/
+.taste-skill/
 /docs/
 /e2e/
 /tests/

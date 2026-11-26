@@ -10,11 +10,15 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
 export function Input({ label, icon, action, id, className = "", ...props }: Props) {
   const inputId = id ?? props.name ?? label?.toLowerCase().replaceAll(" ", "-");
   return (
-    <label htmlFor={inputId} className="block space-y-2">
-      {label && <span className="text-sm font-medium text-[#202020]">{label}</span>}
-      <span className="flex items-center gap-3 rounded-xl border border-[#dedddd] bg-[#f3f1f1] px-4 py-3.5 focus-within:border-black focus-within:bg-white">
-        {icon && <Icon name={icon} size={20} className="shrink-0 text-gray-500" />}
-        <input id={inputId} className={`min-w-0 flex-1 bg-transparent text-sm text-[#111] outline-none placeholder:text-gray-400 ${className}`} {...props} />
+    <label htmlFor={inputId} className="block space-y-1.5">
+      {label && <span className="text-xs font-medium text-[#C5CBC0]">{label}</span>}
+      <span className="flex items-center gap-3 rounded-xl border border-[#242723] bg-[#111310] px-3.5 py-2.5 transition focus-within:border-[#B8F552] focus-within:ring-1 focus-within:ring-[#B8F552]">
+        {icon && <Icon name={icon} size={18} className="shrink-0 text-[#7C8379]" />}
+        <input
+          id={inputId}
+          className={`min-w-0 flex-1 bg-transparent text-sm text-[#F4F5F3] outline-none placeholder:text-[#686F64] ${className}`}
+          {...props}
+        />
         {action}
       </span>
     </label>

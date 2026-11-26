@@ -5,6 +5,7 @@ import Link from "next/link";
 import { GymCard } from "@/components/student/GymCard";
 import { StudentLayout } from "@/components/student/StudentLayout";
 import { useStudent } from "@/context/StudentContext";
+import { Icon } from "@/components/ui/Icon";
 import { Gym } from "@/lib/fitfinder-data";
 
 export default function StudentSavedPage() {
@@ -34,35 +35,52 @@ export default function StudentSavedPage() {
   return (
     <StudentLayout>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 pb-28 md:pb-16">
-        <div className="mb-6 border-b border-[#efeded] pb-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lime-700">MY COLLECTION</p>
-          <h1 className="mt-1 text-3xl font-black text-[#171717] sm:text-4xl">
-            Saved Gyms <span className="text-lg font-medium text-gray-400 tabular-nums">({savedGyms.length})</span>
-          </h1>
-          <p className="mt-1 text-sm text-[#737373]">Gym yang kamu simpan untuk dibandingkan nanti.</p>
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#1E211D] pb-5">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F4F5F3]">
+              Gym yang Kamu Simpan{" "}
+              <span className="text-base font-normal text-[#7C8379] tabular-nums">
+                ({savedGyms.length})
+              </span>
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-[#9CA399]">
+              Daftar gym favorit mahasiswa untuk dipantau ketersediaan slot dan harganya.
+            </p>
+          </div>
+
+          {savedGyms.length >= 2 && (
+            <Link
+              href="/student/compare"
+              className="px-4 py-2.5 rounded-xl bg-[#B8F552] text-[#0B0C0B] text-xs font-bold hover:bg-[#C8F872] transition inline-flex items-center gap-1.5"
+            >
+              <Icon name="swap" size={14} />
+              <span>Bandingkan Gym Tersimpan</span>
+            </Link>
+          )}
         </div>
 
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-96 animate-pulse rounded-xl bg-gray-200/60 p-4 border border-[#e5e5e0]" />
-            ))}
+          <div className="rounded-2xl border border-[#242723] bg-[#141614] p-12 text-center text-xs text-[#9CA399]">
+            Memuat gym tersimpan...
           </div>
         ) : savedGyms.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {savedGyms.map((gym) => (
-              <GymCard key={gym.id} gym={gym} />
+              <GymCard key={gym.id} gym={gym} showMatchScore={true} />
             ))}
           </div>
         ) : (
-          <div className="mt-8 rounded-xl border border-dashed border-[#dedcdb] bg-white p-12 text-center">
-            <p className="text-base font-bold text-[#171717]">Belum ada gym tersimpan.</p>
-            <p className="mt-1 text-xs text-[#737373]">Klik ikon bookmark pada kartu gym untuk menyimpannya.</p>
+          <div className="rounded-2xl border border-dashed border-[#242723] bg-[#141614] p-12 text-center">
+            <Icon name="bookmark" size={32} className="mx-auto text-[#7C8379] mb-3" />
+            <p className="text-base font-bold text-[#F4F5F3]">Belum ada gym yang disimpan.</p>
+            <p className="mt-1 text-xs text-[#9CA399] max-w-sm mx-auto">
+              Klik ikon bookmark pada kartu gym di halaman utama untuk menyimpan gym favoritmu di sini.
+            </p>
             <Link
               href="/student/home"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#171717] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#2c2c2c]"
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B8F552] text-[#0B0C0B] text-xs font-bold hover:bg-[#C8F872] transition"
             >
-              Explore gyms
+              <span>Jelajahi Gym Sekarang</span>
             </Link>
           </div>
         )}

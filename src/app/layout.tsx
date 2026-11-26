@@ -9,17 +9,19 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "FitFinder Telkom",
-  description: "Discover and manage gyms around Telkom University.",
+  title: "FitFinder Telkom - Platform Gym & Fitness Kawasan Tel-U",
+  description: "Dashboard penemu & perbandingan gym mahasiswa Telkom University di Sukapura, Sukabirus, Ciganitri, dan Bojongsoang.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="id"
-      className={`${plusJakarta.variable} h-full antialiased font-sans`}
+      className={`${plusJakarta.variable} h-full antialiased font-sans dark`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-[#fbf9f9] text-[#171717]">{children}</body>
+      <body className="min-h-full flex flex-col font-sans bg-[#0B0C0B] text-[#F4F5F3] selection:bg-[#B8F552] selection:text-[#0B0C0B]">
+        {children}
+      </body>
     </html>
   );
 }

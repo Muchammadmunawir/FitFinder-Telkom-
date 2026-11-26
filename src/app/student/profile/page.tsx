@@ -43,33 +43,38 @@ export default function StudentProfilePage() {
   return (
     <StudentLayout>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 pb-28 md:pb-16">
-        <div className="mb-6 border-b border-[#efeded] pb-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lime-700">STUDENT PASS</p>
-          <h1 className="mt-1 text-3xl font-black text-[#171717] sm:text-4xl">Student Profile</h1>
-          <p className="mt-1 text-sm text-[#737373]">Kelola informasi akun dan verifikasi profil mahasiswa Telkom University.</p>
+        <div className="mb-6 flex flex-col gap-2 border-b border-[#1E211D] pb-5">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F4F5F3]">
+            Profil Mahasiswa &amp; KTM Pass
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-[#9CA399]">
+            Kelola data akun, verifikasi KTM Telkom University, dan preferensi pencarian gym.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Digital Student Pass Card */}
-          <div className="space-y-6 lg:col-span-5">
-            <div className="rounded-2xl border-2 border-[#171717] bg-[#171717] p-6 text-white shadow-md">
-              <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                <div className="flex items-center gap-2">
-                  <div className="grid h-8 w-8 place-items-center rounded-md bg-[#c8f169] text-sm font-black text-[#171717]">
+          <div className="space-y-5 lg:col-span-5">
+            <div className="rounded-2xl border border-[#242723] bg-[#141614] p-6 text-[#F4F5F3] relative overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#1E211D] pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#B8F552] text-xs font-bold text-[#0B0C0B]">
                     TLU
                   </div>
                   <div>
-                    <h2 className="text-xs font-black uppercase tracking-wider text-white">Telkom University</h2>
-                    <p className="text-[9px] text-[#c8f169] font-bold">DIGITAL GYM PASS</p>
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#F4F5F3]">
+                      Telkom University
+                    </h2>
+                    <p className="text-[10px] text-[#B8F552] font-semibold">DIGITAL GYM PASS</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[9px] font-bold text-[#c8f169]">
+                <span className="rounded-full bg-[#B8F552]/15 border border-[#B8F552]/30 px-2.5 py-0.5 text-[10px] font-bold text-[#B8F552]">
                   ACTIVE PASS
                 </span>
               </div>
 
-              <div className="mt-6 flex items-center gap-4">
-                <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/20 bg-white/10 text-xl font-black text-white">
+              <div className="mt-5 flex items-center gap-4">
+                <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#262A24] bg-[#1A1D18] text-xl font-bold text-[#B8F552]">
                   {draft.avatar ? (
                     <Image
                       src={draft.avatar}
@@ -83,35 +88,35 @@ export default function StudentProfilePage() {
                   )}
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">{draft.name}</h3>
-                  <p className="text-xs text-gray-300">{draft.program}</p>
-                  <p className="text-[11px] font-mono text-[#c8f169] tracking-wider mt-0.5 tabular-nums">
+                  <h3 className="text-base font-bold text-[#F4F5F3]">{draft.name}</h3>
+                  <p className="text-xs text-[#9CA399]">{draft.program}</p>
+                  <p className="text-xs font-mono text-[#B8F552] mt-0.5 tabular-nums">
                     NIM: {draft.studentId}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-6 rounded-lg bg-white/5 p-3.5 border border-white/10 text-[11px] text-gray-300">
-                <div className="flex justify-between items-center">
-                  <span>Domain Institusi</span>
-                  <span className="font-semibold text-white">@telkomuniversity.ac.id</span>
+              <div className="mt-5 rounded-xl bg-[#0E100E] p-3.5 border border-[#242723] text-xs space-y-2">
+                <div className="flex justify-between items-center text-[#9CA399]">
+                  <span>Domain Kampus:</span>
+                  <span className="font-semibold text-[#F4F5F3]">@telkomuniversity.ac.id</span>
                 </div>
-                <div className="flex justify-between items-center mt-2">
-                  <span>KTM Direct Discount</span>
-                  <span className="font-bold text-[#c8f169]">Eligible (10% Off)</span>
+                <div className="flex justify-between items-center text-[#9CA399]">
+                  <span>Diskon KTM Mitra:</span>
+                  <span className="font-bold text-[#B8F552]">Aktif (15% - 20% Off)</span>
                 </div>
               </div>
             </div>
 
             {/* Account Settings / Security Card */}
-            <div className="rounded-xl border border-[#e5e5e0] bg-white p-5">
+            <div className="rounded-2xl border border-[#242723] bg-[#141614] p-5">
               <div className="flex items-start gap-3 mb-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#f5f3f3] text-[#171717]">
-                  <Icon name="lock" size={18} />
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1A1D18] border border-[#262A24] text-[#B8F552]">
+                  <Icon name="lock" size={16} />
                 </span>
                 <div>
-                  <h2 className="text-sm font-bold text-[#171717]">Keamanan Akun & Sesi</h2>
-                  <p className="text-xs text-[#737373]">Sesi tersimpan secara aman dengan enkripsi cookie.</p>
+                  <h2 className="text-sm font-bold text-[#F4F5F3]">Keamanan Akun &amp; Sesi</h2>
+                  <p className="text-xs text-[#7C8379]">Sesi login tersimpan aman dengan enkripsi cookie.</p>
                 </div>
               </div>
               <Button
@@ -121,18 +126,18 @@ export default function StudentProfilePage() {
                   clearSession();
                   router.replace("/auth/login-student");
                 }}
-                className="w-full flex items-center justify-center gap-2 border-red-200 text-red-600 hover:border-red-500 hover:bg-red-50 py-3"
+                className="w-full flex items-center justify-center gap-2 border-[#EF4444]/30 text-[#EF4444] hover:bg-[#EF4444]/10 py-2.5"
               >
-                <Icon name="arrow-left" size={16} /> Log Out
+                <Icon name="arrow-left" size={15} /> Keluar (Log Out)
               </Button>
             </div>
           </div>
 
           {/* Right Column: Edit Profile Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-xl border border-[#e5e5e0] bg-white p-6 sm:p-7">
-              <div className="flex items-center gap-4 pb-6 border-b border-[#efeded]">
-                <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[#171717] text-xl font-black text-white">
+            <div className="rounded-2xl border border-[#242723] bg-[#141614] p-6 sm:p-7">
+              <div className="flex items-center gap-4 pb-6 border-b border-[#1E211D]">
+                <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#1A1D18] border border-[#262A24] text-xl font-bold text-[#B8F552]">
                   {draft.avatar ? (
                     <Image
                       src={draft.avatar}
@@ -146,13 +151,15 @@ export default function StudentProfilePage() {
                   )}
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-[#171717]">Foto Profil Student</h2>
-                  <p className="mt-0.5 text-xs text-[#737373]">Gunakan foto formal atau foto KTM yang mudah dikenali.</p>
+                  <h2 className="text-sm font-bold text-[#F4F5F3]">Foto Profil Mahasiswa</h2>
+                  <p className="mt-0.5 text-xs text-[#7C8379]">
+                    Gunakan foto formal atau foto KTM agar mudah diverifikasi pemilik gym.
+                  </p>
                   <label
                     htmlFor="student-photo"
-                    className="mt-2.5 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e5e0] bg-white px-3 py-1.5 text-xs font-semibold text-[#171717] hover:border-black transition"
+                    className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#262A24] bg-[#1A1D18] px-3 py-1.5 text-xs font-semibold text-[#F4F5F3] hover:border-[#383E34] transition"
                   >
-                    <Icon name="upload" size={14} /> Upload Photo
+                    <Icon name="upload" size={14} /> Ganti Foto
                   </label>
                   <input
                     id="student-photo"
@@ -166,13 +173,13 @@ export default function StudentProfilePage() {
 
               <div className="mt-6 space-y-4">
                 <Input
-                  label="Nama Student"
+                  label="Nama Lengkap"
                   icon="user"
                   value={draft.name}
                   onChange={(event) => update("name", event.target.value)}
                 />
                 <Input
-                  label="Email Student"
+                  label="Email Kampus"
                   icon="mail"
                   type="email"
                   value={draft.email}
@@ -185,7 +192,7 @@ export default function StudentProfilePage() {
                   onChange={(event) => update("studentId", event.target.value)}
                 />
                 <Input
-                  label="Program Studi"
+                  label="Program Studi / Fakultas"
                   icon="building"
                   value={draft.program}
                   onChange={(event) => update("program", event.target.value)}
@@ -202,7 +209,7 @@ export default function StudentProfilePage() {
               <Button
                 type="button"
                 onClick={saveProfile}
-                className="mt-6 w-full py-3.5 text-sm font-bold"
+                className="mt-6 w-full py-3 text-sm font-bold"
               >
                 {saved ? "✓ Perubahan Tersimpan" : "Simpan Info Akun"}
               </Button>

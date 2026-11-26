@@ -18,6 +18,7 @@ export type GymMatchData = {
 export type StudentCriteria = {
   requestedEquipments: string[];
   requestedFacilities: string[];
+  minBudget?: number;
   maxBudget?: number;
   useMonthlyBudget?: boolean; // false = daily pass comparison, true = monthly pass
 };
@@ -78,11 +79,13 @@ export function calculateMatchScore(
   }
 
   // 3. Budget Score (Bobot 30%)
-  // Rule: Harga Gym <= Budget Mahasiswa -> 1.0 (100%), Harga Gym > Budget -> 0.0 (0%)
+  // The selected monthly or daily price must stay inside the requested range.
   let budgetScore = 1.0;
-  if (criteria.maxBudget && criteria.maxBudget > 0) {
+  if ((criteria.minBudget ?? 0) > 0 || (criteria.maxBudget ?? 0) > 0) {
     const gymPrice = criteria.useMonthlyBudget ? gym.monthlyPrice : gym.dailyPrice;
-    budgetScore = gymPrice <= criteria.maxBudget ? 1.0 : 0.0;
+    const aboveMinimum = criteria.minBudget === undefined || gymPrice >= criteria.minBudget;
+    const belowMaximum = criteria.maxBudget === undefined || gymPrice <= criteria.maxBudget;
+    budgetScore = aboveMinimum && belowMaximum ? 1.0 : 0.0;
   }
 
   // Calculate final weighted score

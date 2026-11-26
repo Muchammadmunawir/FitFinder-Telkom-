@@ -3,5 +3,11 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { BottomNav } from "@/components/ui/BottomNav";
 
 export function OwnerLayout({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-[#f8f9fa] text-[#111]"><AppHeader role="owner" />{children}<BottomNav role="owner" /></div>;
+  return (
+    <div className="min-h-screen overflow-x-hidden bg-[#0B0C0B] text-[#F4F5F3] selection:bg-[#B8F552] selection:text-[#0B0C0B]">
+      <AppHeader role="owner" />
+      {children}
+      <BottomNav role="owner" />
+    </div>
+  );
 }

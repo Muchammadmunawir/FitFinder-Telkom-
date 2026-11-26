@@ -6,27 +6,20 @@ import { Icon } from "@/components/ui/Icon";
 export default function OwnerAnalyticsPage() {
   return (
     <OwnerLayout>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 pb-28 md:pb-16">
         {/* Header Breadcrumb */}
-        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#E5E5E0] pb-6 sm:flex-row sm:items-center">
+        <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#1E211D] pb-5 sm:flex-row sm:items-center">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#4d6700]">
-                PERFORMANCE CENTER • TELKOM FITNESS
-              </span>
-              <span className="text-gray-300">•</span>
-              <span className="text-[11px] font-semibold text-gray-500">Telemetry & Traffic</span>
-            </div>
-            <h1 className="mt-1 text-2xl font-black tracking-tight text-[#171717] sm:text-3xl">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F4F5F3]">
               Partner Gym Analytics
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
-              Analisis impresi pencarian, kunjungan profil, dan konversi KTM Telkom untuk Titan Power Sukabirus.
+            <p className="mt-1.5 text-xs sm:text-sm text-[#9CA399]">
+              Analisis impresi pencarian mahasiswa, kunjungan profil, dan konversi diskon KTM Telkom.
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#C8F169] bg-[#C8F169]/20 px-3.5 py-1.5 text-xs font-bold text-[#394d00]">
-              <span className="h-2 w-2 rounded-full bg-[#4d6700]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#B8F552]/40 bg-[#B8F552]/15 px-3.5 py-1.5 text-xs font-bold text-[#B8F552]">
+              <span className="h-2 w-2 rounded-full bg-[#B8F552]" />
               LIVE TELEMETRY
             </span>
           </div>
@@ -56,26 +49,28 @@ export default function OwnerAnalyticsPage() {
         </div>
 
         {/* 30-Day Activity Chart Card */}
-        <Card className="mt-6 border border-[#E5E5E0] bg-white p-6 shadow-none">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <Card className="mt-6 border border-[#242723] bg-[#141614] p-6 shadow-none">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center border-b border-[#1E211D] pb-4">
             <div>
-              <h2 className="text-base font-bold text-[#171717]">Views & Check-ins Trajectory</h2>
-              <p className="text-xs text-gray-500">Frekuensi interaksi mahasiswa dalam 30 hari terakhir</p>
+              <h2 className="text-base font-bold text-[#F4F5F3]">Views &amp; Check-ins Trajectory</h2>
+              <p className="text-xs text-[#7C8379]">Frekuensi kunjungan mahasiswa dalam 30 hari terakhir</p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E5E0] bg-[#F5F3F3] px-3 py-1.5 text-xs font-semibold text-gray-700">
-              Last 30 days <Icon name="chevron-down" size={13} />
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#262A24] bg-[#181B16] px-3 py-1.5 text-xs font-semibold text-[#A7AEA3]">
+              30 Hari Terakhir <Icon name="chevron-down" size={13} />
             </span>
           </div>
 
-          <div className="mt-8 flex h-60 items-end gap-2 border-b border-l border-[#E5E5E0] px-2 pb-2 sm:gap-3">
+          <div className="mt-8 flex h-60 items-end gap-2 border-b border-l border-[#242723] px-2 pb-2 sm:gap-3">
             {[32, 44, 38, 50, 62, 48, 72, 65, 81, 76, 93, 87, 98].map((height, index) => (
               <div key={index} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                <span className="text-[10px] font-bold tabular-nums text-gray-400">
+                <span className="text-[10px] font-bold tabular-nums text-[#7C8379] opacity-0 group-hover:opacity-100 transition-opacity">
                   {height * 10}
                 </span>
                 <div
-                  className={`w-full rounded-t transition-all ${
-                    index === 12 ? "bg-[#171717]" : "bg-[#C8F169] hover:bg-[#add450]"
+                  className={`w-full rounded-t-lg transition-all duration-200 ${
+                    index === 12
+                      ? "bg-[#B8F552] shadow-[0_0_12px_rgba(184,245,82,0.4)]"
+                      : "bg-[#2A2E28] hover:bg-[#B8F552]/70"
                   }`}
                   style={{ height: `${height}%` }}
                 />
@@ -83,27 +78,27 @@ export default function OwnerAnalyticsPage() {
             ))}
           </div>
 
-          <div className="mt-4 flex items-center justify-between text-xs text-gray-500">
+          <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#7C8379]">
             <div className="flex items-center gap-5">
               <span className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#C8F169]" />
-                Kunjungan Profil Harian
+                <span className="h-2.5 w-2.5 rounded-full bg-[#2A2E28]" />
+                Kunjungan Harian
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#171717]" />
-                Hari Ini (Peak Tel-U Workout Hours)
+                <span className="h-2.5 w-2.5 rounded-full bg-[#B8F552]" />
+                Hari Ini (Peak Hours Mahasiswa Tel-U)
               </span>
             </div>
-            <span className="font-mono text-[11px] text-gray-400">Data ter-update per jam</span>
+            <span className="font-mono text-[11px] text-[#686F64]">Data sinkron otomatis PostgreSQL</span>
           </div>
         </Card>
 
         {/* 2-Column Analytics Details */}
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
           {/* Top Discovery Keywords */}
-          <Card className="border border-[#E5E5E0] bg-white p-6 shadow-none">
-            <h3 className="text-base font-bold text-[#171717]">Top Discovery Keywords</h3>
-            <p className="text-xs text-gray-500">Kata kunci alat & fasilitas yang paling sering dicari mahasiswa</p>
+          <Card className="border border-[#242723] bg-[#141614] p-6 shadow-none">
+            <h3 className="text-base font-bold text-[#F4F5F3]">Kata Kunci Pencarian Teratas</h3>
+            <p className="text-xs text-[#7C8379]">Alat &amp; kriteria yang paling banyak dicari mahasiswa</p>
 
             <div className="mt-5 space-y-4">
               {[
@@ -114,11 +109,11 @@ export default function OwnerAnalyticsPage() {
               ].map(([label, value]) => (
                 <div key={label}>
                   <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-gray-700">{label}</span>
-                    <strong className="tabular-nums text-[#171717]">{value}</strong>
+                    <span className="text-[#C5CBC0]">{label}</span>
+                    <strong className="tabular-nums text-[#B8F552]">{value}</strong>
                   </div>
-                  <div className="mt-2 h-2 rounded-full bg-[#F5F3F3]">
-                    <div className="h-2 rounded-full bg-[#C8F169]" style={{ width: value }} />
+                  <div className="mt-2 h-2 rounded-full bg-[#1F221E]">
+                    <div className="h-2 rounded-full bg-[#B8F552]" style={{ width: value }} />
                   </div>
                 </div>
               ))}
@@ -126,33 +121,33 @@ export default function OwnerAnalyticsPage() {
           </Card>
 
           {/* Conversion Summary */}
-          <Card className="border border-[#E5E5E0] bg-white p-6 shadow-none">
-            <h3 className="text-base font-bold text-[#171717]">Conversion & Engagement Metrics</h3>
-            <p className="text-xs text-gray-500">Rasio konversi dari pencarian ke kedatangan mahasiswa</p>
+          <Card className="border border-[#242723] bg-[#141614] p-6 shadow-none">
+            <h3 className="text-base font-bold text-[#F4F5F3]">Rasio Konversi &amp; Mahasiswa</h3>
+            <p className="text-xs text-[#7C8379]">Metrik dari pencarian sampai kedatangan di tempat gym</p>
 
-            <div className="mt-5 divide-y divide-[#E5E5E0]">
+            <div className="mt-5 divide-y divide-[#1E211D]">
               <div className="flex items-center justify-between pb-3.5 text-xs">
                 <div>
-                  <p className="font-semibold text-gray-700">Profile view → check-in</p>
-                  <p className="text-gray-400">Konversi dari melihat profil ke kedatangan fisik</p>
+                  <p className="font-semibold text-[#F4F5F3]">Profile view → Check-in</p>
+                  <p className="text-[#7C8379]">Konversi dari melihat profil ke kedatangan fisik</p>
                 </div>
-                <strong className="text-sm font-black tabular-nums text-[#171717]">9.0%</strong>
+                <strong className="text-sm font-bold tabular-nums text-[#B8F552]">9.0%</strong>
               </div>
 
               <div className="flex items-center justify-between py-3.5 text-xs">
                 <div>
-                  <p className="font-semibold text-gray-700">Search list → detail view</p>
-                  <p className="text-gray-400">Mahasiswa yang membuka halaman spesifik gym</p>
+                  <p className="font-semibold text-[#F4F5F3]">Search list → Detail view</p>
+                  <p className="text-[#7C8379]">Mahasiswa yang membuka halaman spesifik gym</p>
                 </div>
-                <strong className="text-sm font-black tabular-nums text-[#171717]">34.2%</strong>
+                <strong className="text-sm font-bold tabular-nums text-[#F4F5F3]">34.2%</strong>
               </div>
 
               <div className="flex items-center justify-between pt-3.5 text-xs">
                 <div>
-                  <p className="font-semibold text-gray-700">KTM Discount Redemption</p>
-                  <p className="text-gray-400">Persentase pengunjung yang mengklaim diskon KTM</p>
+                  <p className="font-semibold text-[#F4F5F3]">KTM Discount Redemption</p>
+                  <p className="text-[#7C8379]">Pengunjung yang menggunakan diskon mahasiswa</p>
                 </div>
-                <strong className="rounded bg-lime-100 px-2 py-0.5 text-xs font-black tabular-nums text-lime-800">
+                <strong className="rounded-lg bg-[#B8F552]/15 border border-[#B8F552]/30 px-2.5 py-1 text-xs font-bold tabular-nums text-[#B8F552]">
                   76% (High Impact)
                 </strong>
               </div>

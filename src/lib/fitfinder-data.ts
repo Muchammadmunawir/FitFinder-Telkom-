@@ -8,12 +8,18 @@ export type Gym = {
   reviews: string;
   daily: string;
   monthly: string;
+  dailyPrice?: number;
+  monthlyPrice?: number;
+  equipmentNames?: string[];
+  openingHours?: string;
+  closingHours?: string;
   image: string;
   tags: string[];
   facilities: string[];
   accent?: string;
   description: string;
 };
+
 
 export const gyms: Gym[] = [
   {

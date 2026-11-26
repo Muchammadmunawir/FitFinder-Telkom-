@@ -10,22 +10,25 @@ export async function GET(request: NextRequest) {
     const locationParam = searchParams.get("location") || "ALL";
     const equipmentsParam = searchParams.get("equipments") || "";
     const facilitiesParam = searchParams.get("facilities") || "";
+    const minBudgetParam = searchParams.get("minBudget");
     const maxBudgetParam = searchParams.get("maxBudget");
-    const budgetType = searchParams.get("budgetType") || "daily"; // 'daily' or 'monthly'
+    const openingBefore = searchParams.get("openingBefore");
+    const closingAfter = searchParams.get("closingAfter");
+    const budgetType = searchParams.get("budgetType") || "daily";
 
     const requestedEquipments = equipmentsParam
-      ? equipmentsParam.split(",").map((s) => s.trim()).filter(Boolean)
+      ? equipmentsParam.split(",").map((value) => value.trim()).filter(Boolean)
       : [];
     const requestedFacilities = facilitiesParam
-      ? facilitiesParam.split(",").map((s) => s.trim()).filter(Boolean)
+      ? facilitiesParam.split(",").map((value) => value.trim()).filter(Boolean)
       : [];
+    const minBudget = minBudgetParam ? Number(minBudgetParam) : undefined;
     const maxBudget = maxBudgetParam ? Number(maxBudgetParam) : undefined;
 
-    // 1. Fetch all gyms from PostgreSQL with relations
     const whereClause: { locationZone?: LocationZone } = {};
     if (locationParam !== "ALL") {
       const matchedZone = Object.values(LocationZone).find(
-        (z) => z.toLowerCase() === locationParam.toLowerCase().replace(/\s+/g, "_")
+        (zone) => zone.toLowerCase() === locationParam.toLowerCase().replace(/\s+/g, "_")
       );
       if (matchedZone) {
         whereClause.locationZone = matchedZone;
@@ -42,76 +45,86 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // 2. Map and run Core Engine calculateMatchScore
-    const scoredGyms = allGyms.map((g) => {
-      const equipmentList = g.equipments.map((eq) => eq.equipment.equipmentName);
-      const facilityList = g.facilities.map((fac) => fac.facilityName);
-
+    const scoredGyms = allGyms.map((gym) => {
+      const equipmentList = gym.equipments.map((item) => item.equipment.equipmentName);
+      const facilityList = gym.facilities.map((item) => item.facilityName);
       const matchData: GymMatchData = {
-        id: g.id,
-        name: g.name,
-        dailyPrice: Number(g.dailyPrice),
-        monthlyPrice: Number(g.monthlyPrice),
+        id: gym.id,
+        name: gym.name,
+        dailyPrice: Number(gym.dailyPrice),
+        monthlyPrice: Number(gym.monthlyPrice),
         equipments: equipmentList,
         facilities: facilityList,
       };
 
-      const scoreResult = calculateMatchScore(matchData, {
+      const scoreBreakdown = calculateMatchScore(matchData, {
         requestedEquipments,
         requestedFacilities,
+        minBudget,
         maxBudget,
         useMonthlyBudget: budgetType === "monthly",
       });
 
       return {
-        id: g.slug,
-        dbId: g.id,
-        name: g.name,
-        location: g.locationZone,
-        distance: g.distance,
-        daily: `Rp ${Number(g.dailyPrice).toLocaleString("id-ID")}`,
-        monthly: `Rp ${Number(g.monthlyPrice).toLocaleString("id-ID")}`,
-        dailyPrice: Number(g.dailyPrice),
-        monthlyPrice: Number(g.monthlyPrice),
-        rating: Number(g.rating).toFixed(1),
-        reviews: String(g.reviewsCount),
-        image: g.image,
-        accent: g.accent,
-        description: g.description,
-        openingHours: g.openingHours,
-        closingHours: g.closingHours,
-        ktmDiscount: g.ktmDiscount,
-        tags: g.equipments.map((eq) => eq.detail || eq.equipment.equipmentName),
-        facilities: g.facilities.map((fac) => fac.facilityName),
-        match: scoreResult.matchScore,
-        scoreBreakdown: scoreResult,
+        id: gym.slug,
+        dbId: gym.id,
+        name: gym.name,
+        location: gym.locationZone,
+        distance: gym.distance,
+        daily: `Rp ${Number(gym.dailyPrice).toLocaleString("id-ID")}`,
+        monthly: `Rp ${Number(gym.monthlyPrice).toLocaleString("id-ID")}`,
+        dailyPrice: Number(gym.dailyPrice),
+        monthlyPrice: Number(gym.monthlyPrice),
+        rating: Number(gym.rating).toFixed(1),
+        reviews: String(gym.reviewsCount),
+        image: gym.image,
+        accent: gym.accent,
+        description: gym.description,
+        openingHours: gym.openingHours,
+        closingHours: gym.closingHours,
+        ktmDiscount: gym.ktmDiscount,
+        equipmentNames: equipmentList,
+        tags: gym.equipments.map((item) => item.detail || item.equipment.equipmentName),
+        facilities: facilityList,
+        match: scoreBreakdown.matchScore,
+        scoreBreakdown,
       };
     });
 
-    // 3. Filter by search query if present
     let filteredGyms = scoredGyms;
     if (query.trim()) {
-      const q = query.toLowerCase();
-      filteredGyms = scoredGyms.filter(
-        (g) =>
-          g.name.toLowerCase().includes(q) ||
-          g.description.toLowerCase().includes(q) ||
-          g.tags.some((tag) => tag.toLowerCase().includes(q)) ||
-          g.facilities.some((fac) => fac.toLowerCase().includes(q))
+      const normalizedQuery = query.toLowerCase();
+      filteredGyms = filteredGyms.filter(
+        (gym) =>
+          gym.name.toLowerCase().includes(normalizedQuery) ||
+          gym.description.toLowerCase().includes(normalizedQuery) ||
+          gym.equipmentNames.some((equipmentName) => equipmentName.toLowerCase().includes(normalizedQuery)) ||
+          gym.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ||
+          gym.facilities.some((facility) => facility.toLowerCase().includes(normalizedQuery))
       );
     }
 
-    // 4. Sort by Match Score descending (Auto-Ranked)
+    filteredGyms = filteredGyms.filter((gym) => {
+      const price = budgetType === "monthly" ? gym.monthlyPrice : gym.dailyPrice;
+      const matchesAllEquipment =
+        gym.scoreBreakdown.matchingEquipments.length === requestedEquipments.length;
+      const matchesAllFacilities =
+        gym.scoreBreakdown.matchingFacilities.length === requestedFacilities.length;
+      const matchesBudget =
+        (minBudget === undefined || price >= minBudget) &&
+        (maxBudget === undefined || price <= maxBudget);
+      const matchesOpening = openingBefore === null || openingBefore === undefined || gym.openingHours <= openingBefore;
+      const matchesClosing = closingAfter === null || closingAfter === undefined || gym.closingHours >= closingAfter;
+
+      return matchesAllEquipment && matchesAllFacilities && matchesBudget && matchesOpening && matchesClosing;
+    });
+
     filteredGyms.sort((a, b) => b.match - a.match);
 
-    // 5. SKPL-F-06 Empty State Handling
-    // If strict filters return 0 gyms, provide top alternative gyms with advice flag
     let isEmptyStateAlternative = false;
     let finalResults = filteredGyms;
-
-    if (filteredGyms.length === 0 && scoredGyms.length > 0) {
+    if (filteredGyms.length === 0 && scoredGyms.length > 0 && !query.trim()) {
       isEmptyStateAlternative = true;
-      // Return top alternatives from all available gyms sorted by baseline score
       finalResults = [...scoredGyms].sort((a, b) => b.match - a.match).slice(0, 3);
     }
 

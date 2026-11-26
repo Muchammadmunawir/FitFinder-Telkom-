@@ -15,7 +15,7 @@ type StudentContextValue = {
   savedIds: string[];
   toggleSaved: (gymId: string) => void;
   profile: StudentProfile;
-  updateProfile: (profile: StudentProfile) => void;
+  updateProfile: (profile: Partial<StudentProfile>) => void;
 };
 
 const defaultProfile: StudentProfile = {
@@ -61,7 +61,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     savedIds,
     toggleSaved: (gymId: string) => setSavedIds((ids) => ids.includes(gymId) ? ids.filter((id) => id !== gymId) : [...ids, gymId]),
     profile,
-    updateProfile: setProfile,
+    updateProfile: (updates: Partial<StudentProfile>) => setProfile((prev) => ({ ...prev, ...updates })),
   }), [profile, savedIds]);
 
   return <StudentContext.Provider value={value}>{children}</StudentContext.Provider>;

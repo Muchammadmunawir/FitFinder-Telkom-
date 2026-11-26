@@ -36,7 +36,7 @@ export default function OwnerProfilePage() {
     if (!stored) return;
     const timer = window.setTimeout(() => {
       try {
-        setDraft({ ...defaultProfile, ...JSON.parse(stored) as Partial<OwnerProfile> });
+        setDraft({ ...defaultProfile, ...(JSON.parse(stored) as Partial<OwnerProfile>) });
       } catch {
         return;
       }
@@ -70,39 +70,32 @@ export default function OwnerProfilePage() {
 
   return (
     <OwnerLayout>
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 pb-28 md:pb-16">
         {/* Header Breadcrumb */}
-        <div className="mb-8 border-b border-[#E5E5E0] pb-6">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#4d6700]">
-              PORTAL MITRA TELKOM • AKUN
-            </span>
-            <span className="text-gray-300">•</span>
-            <span className="text-[11px] font-semibold text-gray-500">Partner Credentials</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-black tracking-tight text-[#171717] sm:text-3xl">
-            Owner Profile & Partner Settings
+        <div className="mb-6 flex flex-col gap-2 border-b border-[#1E211D] pb-5">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F4F5F3]">
+            Profil Pengelola &amp; Kontak Bisnis
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Kelola informasi profil pengelola gym, kontak operasional, serta pengaturan keamanan akun mitra.
+          <p className="mt-1 text-xs sm:text-sm text-[#9CA399]">
+            Kelola profil pemilik gym, nomor WhatsApp reservasi mahasiswa, dan pengaturan akun.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Partner Credential Card & Security Actions */}
-          <div className="space-y-6 lg:col-span-5">
+          <div className="space-y-5 lg:col-span-5">
             {/* Credential Card */}
-            <Card className="border border-[#E5E5E0] bg-white p-6 shadow-none">
-              <div className="flex items-center justify-between border-b border-[#E5E5E0] pb-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8F169] bg-[#C8F169]/20 px-3 py-1 text-[10px] font-bold text-[#394d00]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4d6700]" />
+            <Card className="border border-[#242723] bg-[#141614] p-6 shadow-none">
+              <div className="flex items-center justify-between border-b border-[#1E211D] pb-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B8F552]/40 bg-[#B8F552]/15 px-3 py-0.5 text-[10px] font-bold text-[#B8F552]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#B8F552]" />
                   VERIFIED PARTNER
                 </span>
-                <span className="text-[11px] font-semibold text-gray-500">Tel-U Fitness Network</span>
+                <span className="text-xs text-[#7C8379]">Tel-U Fitness Network</span>
               </div>
 
               <div className="mt-6 flex flex-col items-center text-center">
-                <div className="relative grid h-28 w-28 place-items-center overflow-hidden rounded-2xl border-2 border-[#171717] bg-[#171717] text-3xl font-black text-[#C8F169] shadow-sm">
+                <div className="relative grid h-24 w-24 place-items-center overflow-hidden rounded-2xl border border-[#262A24] bg-[#1B1E19] text-2xl font-bold text-[#B8F552]">
                   {draft.avatar ? (
                     <Image
                       src={draft.avatar}
@@ -116,16 +109,16 @@ export default function OwnerProfilePage() {
                   )}
                 </div>
 
-                <h2 className="mt-4 text-lg font-black text-[#171717]">{draft.name}</h2>
-                <p className="text-xs font-semibold text-gray-500">{draft.gymName}</p>
-                <p className="mt-0.5 text-[11px] text-gray-400">{draft.email}</p>
+                <h2 className="mt-3.5 text-lg font-bold text-[#F4F5F3]">{draft.name}</h2>
+                <p className="text-xs font-semibold text-[#B8F552]">{draft.gymName}</p>
+                <p className="mt-0.5 text-xs text-[#7C8379]">{draft.email}</p>
 
-                <div className="mt-5">
+                <div className="mt-4">
                   <label
                     htmlFor="owner-photo"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E5E5E0] bg-[#FBF9F9] px-4 py-2 text-xs font-bold text-[#171717] transition hover:border-[#171717] hover:bg-white"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#262A24] bg-[#181B16] px-3.5 py-1.5 text-xs font-semibold text-[#F4F5F3] transition hover:border-[#383E34]"
                   >
-                    <Icon name="upload" size={15} /> Upload Foto Baru
+                    <Icon name="upload" size={14} /> Ganti Foto
                   </label>
                   <input
                     id="owner-photo"
@@ -137,50 +130,43 @@ export default function OwnerProfilePage() {
                 </div>
               </div>
 
-              <div className="mt-6 space-y-2.5 rounded-xl border border-[#E5E5E0] bg-[#FBF9F9] p-4 text-xs">
-                <div className="flex items-center justify-between text-gray-500">
-                  <span>Status Kemitraan</span>
-                  <span className="font-bold text-[#394d00]">Aktif & Terdaftar</span>
+              <div className="mt-5 space-y-2 rounded-xl border border-[#242723] bg-[#0E100E] p-3.5 text-xs">
+                <div className="flex items-center justify-between text-[#7C8379]">
+                  <span>Status Kemitraan:</span>
+                  <span className="font-bold text-[#B8F552]">Aktif &amp; Terverifikasi</span>
                 </div>
-                <div className="flex items-center justify-between text-gray-500">
-                  <span>Wilayah Operasional</span>
-                  <span className="font-semibold text-[#171717]">Bandung Selatan (Tel-U)</span>
+                <div className="flex items-center justify-between text-[#7C8379]">
+                  <span>Wilayah Operasional:</span>
+                  <span className="font-semibold text-[#F4F5F3]">Bandung Selatan (Tel-U)</span>
                 </div>
-                <div className="flex items-center justify-between text-gray-500">
-                  <span>Integrasi WhatsApp</span>
-                  <span className="font-semibold tabular-nums text-[#171717]">{draft.phone}</span>
+                <div className="flex items-center justify-between text-[#7C8379]">
+                  <span>Hotline Reservasi:</span>
+                  <span className="font-semibold font-mono text-[#F4F5F3]">{draft.phone}</span>
                 </div>
               </div>
             </Card>
 
             {/* Account Settings / Security Card */}
-            <Card className="border border-[#E5E5E0] bg-white p-6 shadow-none">
+            <Card className="border border-[#242723] bg-[#141614] p-5 shadow-none">
               <div className="flex items-start gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#C8F169]/20 text-[#394d00]">
-                  <Icon name="lock" size={19} />
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#181B16] border border-[#262A24] text-[#B8F552]">
+                  <Icon name="lock" size={16} />
                 </span>
                 <div>
-                  <h3 className="font-bold text-[#171717]">Account & Security</h3>
-                  <p className="text-xs text-gray-500">Pengaturan akses dan keamanan akun mitra.</p>
+                  <h3 className="font-bold text-sm text-[#F4F5F3]">Keamanan Akun Mitra</h3>
+                  <p className="text-xs text-[#7C8379]">Akses terenkripsi token sesi HTTP-only.</p>
                 </div>
               </div>
 
-              <div className="mt-5 divide-y divide-[#E5E5E0] border-t border-[#E5E5E0]">
-                <div className="flex items-center justify-between gap-4 py-3 text-xs">
+              <div className="mt-4 divide-y divide-[#1E211D] border-t border-[#1E211D]">
+                <div className="flex items-center justify-between gap-4 py-2.5 text-xs">
                   <div>
-                    <p className="font-semibold text-[#171717]">Email Akun Mitra</p>
-                    <p className="text-gray-500">Dipakai untuk notifikasi & laporan mingguan.</p>
+                    <p className="font-semibold text-[#F4F5F3]">Email Bisnis</p>
+                    <p className="text-[#7C8379]">Laporan mingguan &amp; telemetry</p>
                   </div>
-                  <span className="rounded-full bg-lime-100 px-2.5 py-1 text-[10px] font-bold text-lime-800">
+                  <span className="rounded-md bg-[#B8F552]/15 border border-[#B8F552]/30 px-2 py-0.5 text-[10px] font-bold text-[#B8F552]">
                     TERVERIFIKASI
                   </span>
-                </div>
-                <div className="flex items-center justify-between gap-4 py-3 text-xs">
-                  <div>
-                    <p className="font-semibold text-[#171717]">Keamanan Sesi</p>
-                    <p className="text-gray-500">Terenkripsi dengan token sesi HTTP-only.</p>
-                  </div>
-                  <Icon name="check" size={18} className="text-lime-600" />
                 </div>
               </div>
             </Card>
@@ -193,75 +179,75 @@ export default function OwnerProfilePage() {
                 clearSession();
                 router.replace("/auth/login-owner");
               }}
-              className="flex w-full items-center justify-center gap-2 border-red-200 bg-white py-3.5 text-xs font-bold text-red-600 hover:border-red-500 hover:bg-red-50"
+              className="flex w-full items-center justify-center gap-2 border-[#EF4444]/30 bg-[#141614] py-3 text-xs font-bold text-[#EF4444] hover:bg-[#EF4444]/10"
             >
-              <Icon name="arrow-left" size={16} /> Log Out
+              <Icon name="arrow-left" size={15} /> Keluar (Log Out)
             </Button>
           </div>
 
           {/* Right Column: Edit Profile Form */}
-          <div className="space-y-6 lg:col-span-7">
-            <Card className="border border-[#E5E5E0] bg-white p-6 shadow-none">
-              <div className="border-b border-[#E5E5E0] pb-4">
-                <h2 className="text-base font-bold text-[#171717]">Edit Informasi Profil Mitra</h2>
-                <p className="text-xs text-gray-500">
-                  Data ini digunakan oleh tim administrasi FitFinder Telkom dan ditampilkan pada katalog kontak mahasiswa.
+          <div className="space-y-5 lg:col-span-7">
+            <Card className="border border-[#242723] bg-[#141614] p-6 shadow-none">
+              <div className="border-b border-[#1E211D] pb-4">
+                <h2 className="text-base font-bold text-[#F4F5F3]">Edit Profil Pengelola Gym</h2>
+                <p className="text-xs text-[#7C8379]">
+                  Data ini digunakan oleh mahasiswa saat menghubungi tempat latihan melalui tombol WhatsApp.
                 </p>
               </div>
 
-              <div className="mt-6 space-y-5">
+              <div className="mt-5 space-y-4">
                 <Input
-                  label="Nama Owner / Pengelola"
+                  label="Nama Pengelola / Owner"
                   icon="user"
                   value={draft.name}
                   onChange={(event) => update("name", event.target.value)}
                 />
                 <Input
-                  label="Email Mitra / Bisnis"
+                  label="Email Bisnis / Mitra"
                   icon="mail"
                   type="email"
                   value={draft.email}
                   onChange={(event) => update("email", event.target.value)}
                 />
                 <Input
-                  label="Nomor WhatsApp / Hotline Gym"
+                  label="Nomor WhatsApp Hotline Gym"
                   icon="phone"
                   type="tel"
                   value={draft.phone}
                   onChange={(event) => update("phone", event.target.value)}
                 />
                 <Input
-                  label="Nama Gym yang Dikelola"
+                  label="Nama Tempat Gym"
                   icon="building"
                   value={draft.gymName}
                   onChange={(event) => update("gymName", event.target.value)}
                 />
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-[#E5E5E0] pt-6">
-                <p className="text-xs text-gray-500">
-                  {saved ? "✓ Perubahan profil disimpan lokal." : "Perubahan belum disimpan."}
+              <div className="mt-6 flex items-center justify-between border-t border-[#1E211D] pt-4">
+                <p className="text-xs text-[#7C8379]">
+                  {saved ? "✓ Perubahan profil disimpan." : "Perubahan belum disimpan."}
                 </p>
                 <Button
                   type="button"
                   onClick={saveProfile}
-                  className="px-6 py-3 text-xs font-bold"
+                  className="px-6 py-2.5 text-xs font-bold"
                 >
-                  {saved ? "Perubahan Tersimpan" : "Simpan Info Akun"}
+                  {saved ? "✓ Tersimpan" : "Simpan Profil"}
                 </Button>
               </div>
             </Card>
 
-            {/* Partner Guidance Card */}
-            <Card className="border border-[#E5E5E0] bg-[#FBF9F9] p-6 shadow-none">
+            {/* Guidance Card */}
+            <Card className="border border-[#242723] bg-[#141614] p-5 shadow-none">
               <div className="flex items-start gap-3">
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#171717] text-[#C8F169]">
+                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#181B16] border border-[#262A24] text-[#B8F552]">
                   <Icon name="spark" size={16} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#171717]">Panduan Mitra FitFinder Telkom</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                    Pastikan nomor WhatsApp aktif untuk menerima kontak reservasi langsung dari mahasiswa Telkom University. Nomor yang tertera di profil akan otomatis dihubungkan ke tombol <em>&ldquo;Contact Gym via WhatsApp&rdquo;</em> pada halaman detail gym.
+                  <h4 className="text-sm font-bold text-[#F4F5F3]">Panduan Mitra FitFinder Telkom</h4>
+                  <p className="mt-1 text-xs leading-relaxed text-[#9CA399]">
+                    Pastikan nomor WhatsApp aktif untuk menerima kontak reservasi langsung dari mahasiswa Telkom University. Nomor yang tertera di profil akan otomatis dihubungkan ke tombol reservasi pada halaman detail gym.
                   </p>
                 </div>
               </div>

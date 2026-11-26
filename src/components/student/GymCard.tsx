@@ -4,115 +4,154 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Gym } from "@/lib/fitfinder-data";
 import { useStudent } from "@/context/StudentContext";
-import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 
-export function GymCard({ gym }: { gym: Gym }) {
+function formatDistance(distance: string) {
+  return distance
+    .replace("from Gate 2 Telkom University", "dari Gate 2 Tel-U")
+    .replace("from Telkom (Motorcycle 3 min)", "dari Tel-U • 3 mnt motor")
+    .replace("from Telkom Dormitories", "dari asrama Tel-U")
+    .replace(/\b(\d+)(m|km)\b/g, "$1 $2");
+}
+
+export function GymCard({
+  gym,
+  showMatchScore = true,
+  recommendation,
+}: {
+  gym: Gym;
+  showMatchScore?: boolean;
+  recommendation?: string;
+}) {
   const { savedIds, toggleSaved } = useStudent();
   const saved = savedIds.includes(gym.id);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-[#e5e5e0] bg-white transition">
-      <div className="relative h-48 sm:h-56 overflow-hidden bg-[#efeded]">
-        {gym.image ? (
-          <Image
-            src={gym.image}
-            alt={gym.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
-            priority={false}
-          />
-        ) : (
-          <div className="grid h-full w-full place-items-center bg-[#f5f3f3] text-xs text-gray-400">
-            No image available
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
+    <article className="group overflow-hidden rounded-2xl border border-[#242723] bg-[#141614] hover:border-[#383E34] transition flex flex-col justify-between">
+      <div>
+        {/* Photo Box */}
+        <div className="relative h-44 overflow-hidden bg-[#1B1E19] sm:h-48">
+          {gym.image ? (
+            <Image
+              src={gym.image}
+              alt={gym.name}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="grid h-full w-full place-items-center bg-[#181B16] text-xs text-[#7C8379]">
+              Foto gym belum tersedia
+            </div>
+          )}
 
-        {/* Bookmark button */}
-        <button
-          type="button"
-          aria-label={saved ? `Remove ${gym.name} from saved gyms` : `Save ${gym.name}`}
-          aria-pressed={saved}
-          onClick={() => toggleSaved(gym.id)}
-          className={`absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-lg bg-white/95 transition ${
-            saved ? "text-lime-700" : "text-gray-700 hover:text-black"
-          }`}
-        >
-          <Icon name="bookmark" size={16} className={saved ? "fill-current" : ""} />
-        </button>
+          {/* Top Left Bookmark Button */}
+          <button
+            type="button"
+            aria-label={saved ? `Hapus ${gym.name} dari gym tersimpan` : `Simpan ${gym.name}`}
+            aria-pressed={saved}
+            onClick={() => toggleSaved(gym.id)}
+            className={`absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-xl backdrop-blur-md border transition cursor-pointer ${
+              saved
+                ? "border-[#B8F552] bg-[#B8F552] text-[#0B0C0B]"
+                : "border-[#242723] bg-[#0E100E]/80 text-[#F4F5F3] hover:border-[#383E34]"
+            }`}
+          >
+            <Icon name="bookmark" size={16} className={saved ? "fill-current" : ""} />
+          </button>
 
-        {/* Match Score Badge */}
-        <span className="absolute right-3 top-3 rounded-md bg-[#171717] px-2.5 py-1 text-[10px] font-extrabold text-[#c8f169] tracking-tight tabular-nums">
-          {gym.match}% MATCH
-        </span>
+          {/* Top Right Match Score / Highlight Badge */}
+          {showMatchScore && (
+            <div className="absolute right-3 top-3 flex items-center gap-1.5">
+              {gym.accent && (
+                <span className="px-2 py-0.5 rounded-lg bg-[#0E100E]/85 backdrop-blur-md border border-[#262A24] text-[10px] font-semibold text-[#F4F5F3]">
+                  {gym.accent}
+                </span>
+              )}
+              <span className="px-2.5 py-1 rounded-lg bg-[#B8F552] text-[#0B0C0B] text-xs font-bold tabular-nums shadow-sm">
+                {gym.match}% Match
+              </span>
+            </div>
+          )}
+        </div>
 
-        {gym.accent && (
-          <span className="absolute bottom-3 left-3 rounded-md bg-[#171717]/85 px-2.5 py-1 text-[10px] font-semibold text-white">
-            {gym.accent}
-          </span>
-        )}
-      </div>
-
-      <div className="space-y-3 p-4">
-        <div className="flex items-start justify-between gap-3">
+        {/* Content Body */}
+        <div className="p-4 sm:p-5 space-y-3.5">
           <div>
-            <h2 className="text-base font-bold text-[#171717]">{gym.name}</h2>
-            <p className="mt-1 flex items-center gap-1 text-[10px] text-gray-500">
-              <Icon name="map-pin" size={12} className="shrink-0" />
-              <span>{gym.location}</span>
+            <div className="flex items-center gap-2 text-xs text-[#9CA399]">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#F4F5F3]">
+                <Icon name="star" size={13} className="text-[#B8F552] fill-current" />
+                <span>{gym.rating}</span>
+                <span className="text-[#7C8379]">({gym.reviews})</span>
+              </span>
               <span>•</span>
-              <span className="tabular-nums">{gym.distance}</span>
+              <span className="text-[#C5CBC0]">{gym.location}</span>
+            </div>
+
+            <Link href={`/student/gym/${gym.id}`}>
+              <h3 className="mt-1 text-lg font-bold text-[#F4F5F3] group-hover:text-[#B8F552] transition-colors leading-snug">
+                {gym.name}
+              </h3>
+            </Link>
+
+            <p className="mt-1 flex items-center gap-1 text-xs text-[#7C8379] truncate">
+              <Icon name="map-pin" size={12} className="shrink-0 text-[#9CA399]" />
+              <span className="truncate">{formatDistance(gym.distance)}</span>
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-1 text-xs font-semibold tabular-nums text-[#171717]">
-            <Icon name="star" size={14} className="text-lime-600" />
-            <span>{gym.rating}</span>
-            <span className="text-gray-400 font-normal">({gym.reviews})</span>
+
+          {/* Price Box */}
+          <div className="flex items-center justify-between border-y border-[#1E211D] py-2.5">
+            <div>
+              <span className="block text-[11px] text-[#7C8379]">Membership Bulanan</span>
+              <strong className="block text-base font-bold text-[#F4F5F3] tabular-nums">
+                {gym.monthly}
+              </strong>
+            </div>
+            <div className="text-right">
+              <span className="block text-[11px] text-[#7C8379]">Tarif Harian</span>
+              <span className="block text-sm font-semibold text-[#C5CBC0] tabular-nums">
+                {gym.daily}
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Pricing Strip with Tabular Numerics */}
-        <div className="grid grid-cols-2 gap-3 border-y border-[#efeded] py-3 text-[10px]">
-          <div>
-            <div className="uppercase tracking-wider text-[9px] font-bold text-gray-500">Daily Pass</div>
-            <strong className="text-xs font-bold text-[#171717] tabular-nums">{gym.daily}</strong>
-            <span className="text-gray-500"> / day</span>
+          {/* Tags */}
+          <div className="flex flex-wrap gap-1.5">
+            {gym.tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className="px-2 py-0.5 rounded-md border border-[#242723] bg-[#161915] text-[11px] text-[#A7AEA3]"
+              >
+                {tag}
+              </span>
+            ))}
           </div>
-          <div className="text-right">
-            <div className="uppercase tracking-wider text-[9px] font-bold text-gray-500">Student Monthly</div>
-            <strong className="text-xs font-bold text-[#171717] tabular-nums">{gym.monthly}</strong>
-            <span className="text-gray-500"> / mo</span>
-          </div>
-        </div>
 
-        {/* Tags */}
-        <div className="flex flex-wrap gap-1.5">
-          {gym.tags.map((tag) => (
-            <Badge key={tag}>
-              {tag}
-            </Badge>
-          ))}
+          {/* Match Reason or Recommendation Notice */}
+          {recommendation && (
+            <p className="rounded-lg border border-[#B8F552]/20 bg-[#B8F552]/10 px-3 py-2 text-xs text-[#B8F552] leading-relaxed">
+              {recommendation}
+            </p>
+          )}
         </div>
+      </div>
 
-        {/* Supporting Facilities */}
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-gray-500">
-          {gym.facilities.map((item) => (
-            <span key={item} className="inline-flex items-center gap-1">
-              <span className="h-1 w-1 rounded-full bg-gray-300" />
-              {item}
-            </span>
-          ))}
-        </div>
-
-        {/* CTA Button */}
+      {/* Card Actions */}
+      <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-1 flex items-center gap-2">
+        <Link
+          href={`/student/compare?add=${gym.id}`}
+          className="flex-1 text-center py-2 px-3 rounded-xl border border-[#262A24] bg-[#1A1D18] text-xs font-semibold text-[#F4F5F3] hover:bg-[#222720] hover:border-[#383E34] transition-colors inline-flex items-center justify-center gap-1.5"
+        >
+          <Icon name="swap" size={13} className="text-[#9CA399]" />
+          <span>Bandingkan</span>
+        </Link>
         <Link
           href={`/student/gym/${gym.id}`}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#171717] py-3 text-sm font-bold text-white transition hover:bg-[#2b2b2b]"
+          className="flex-1 text-center py-2 px-3 rounded-xl bg-[#B8F552] text-xs font-bold text-[#0B0C0B] hover:bg-[#C8F872] transition-colors inline-flex items-center justify-center gap-1.5"
         >
-          <span>View Details</span>
-          <Icon name="arrow-right" size={16} />
+          <span>Detail &amp; Kontak</span>
+          <Icon name="arrow-right" size={13} />
         </Link>
       </div>
     </article>

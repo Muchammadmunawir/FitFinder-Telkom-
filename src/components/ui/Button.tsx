@@ -1,10 +1,10 @@
 import type { ButtonHTMLAttributes } from "react";
 
 const variants = {
-  primary: "bg-black text-white hover:bg-[#252525]",
-  lime: "bg-lime-500 text-black hover:bg-lime-400",
-  secondary: "border border-[#dedcdb] bg-white text-[#111] hover:border-black",
-  ghost: "text-gray-600 hover:bg-gray-100",
+  primary: "bg-[#B8F552] text-[#0B0C0B] font-bold hover:bg-[#C8F872]",
+  lime: "bg-[#B8F552] text-[#0B0C0B] font-bold hover:bg-[#C8F872]",
+  secondary: "border border-[#262A24] bg-[#1A1D18] text-[#F4F5F3] hover:bg-[#222720] hover:border-[#373D34]",
+  ghost: "text-[#9CA399] hover:text-[#F4F5F3] hover:bg-[#181B16]",
 };
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -12,5 +12,10 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export function Button({ variant = "primary", className = "", ...props }: Props) {
-  return <button className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${variants[variant]} ${className}`} {...props} />;
+  return (
+    <button
+      className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+      {...props}
+    />
+  );
 }
