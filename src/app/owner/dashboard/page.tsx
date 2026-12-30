@@ -16,12 +16,24 @@ type GymData = {
   facilities: Array<{ id: number }>;
 };
 
-// 48 dots for the live occupancy dot matrix (just like the reference!)
-const OCCUPANCY_DOTS = Array.from({ length: 48 }, (_, idx) => {
-  if (idx < 15) return "bg-[#B8F552]";
-  if (idx < 28) return "bg-[#F59E0B]";
-  return "bg-[#2A2E28]";
-});
+// Total dots for the live occupancy dot matrix
+const TOTAL_OCCUPANCY_DOTS = 48;
+
+function getOccupancyDotClasses(capacityPercent: number): string[] {
+  const filledCount = Math.round((Math.min(100, Math.max(0, capacityPercent)) / 100) * TOTAL_OCCUPANCY_DOTS);
+  const activeColor =
+    capacityPercent >= 75
+      ? "bg-[#EF4444]"
+      : capacityPercent > 35
+      ? "bg-[#F59E0B]"
+      : "bg-[#B8F552]";
+
+  return Array.from({ length: TOTAL_OCCUPANCY_DOTS }, (_, idx) => {
+    if (idx < Math.floor(filledCount * 0.55)) return "bg-[#B8F552]";
+    if (idx < filledCount) return activeColor;
+    return "bg-[#2A2E28]";
+  });
+}
 
 const WEEKLY_STATS = [
   { day: "Sen", revenue: 580, visitors: 38, color: "#8B5CF6" },
@@ -103,6 +115,46 @@ export default function OwnerDashboardPage() {
   const [selectedDay, setSelectedDay] = useState("Sab");
   const [memberSearch, setMemberSearch] = useState("");
   const [spaceCapacity, setSpaceCapacity] = useState(58);
+  const [ktmInput, setKtmInput] = useState("");
+  const [ktmResult, setKtmResult] = useState<{
+    status: "valid" | "expiring" | "not_found" | "invalid";
+    message: string;
+  } | null>(null);
+
+  const occupancyDots = getOccupancyDotClasses(spaceCapacity);
+
+  const handleCheckKtm = () => {
+    const cleanNim = ktmInput.replace(/\D/g, "");
+    if (cleanNim.length < 6) {
+      setKtmResult({
+        status: "invalid",
+        message: "Masukkan minimal 6 digit NIM mahasiswa Tel-U.",
+      });
+      return;
+    }
+
+    const member = RECENT_STUDENTS.find((m) => m.nim === cleanNim);
+    if (!member) {
+      setKtmResult({
+        status: "not_found",
+        message: `NIM ${cleanNim} belum terdaftar sebagai member aktif di daftar ini.`,
+      });
+      return;
+    }
+
+    if (member.status === "Expiring") {
+      setKtmResult({
+        status: "expiring",
+        message: `${member.name} (${member.major}) — Paket akan berakhir ${member.expired}. Diskon KTM tersedia untuk perpanjangan.`,
+      });
+      return;
+    }
+
+    setKtmResult({
+      status: "valid",
+      message: `${member.name} (${member.major}) — KTM Aktif! Diskon -Rp 25.000/bln valid hingga ${member.expired}.`,
+    });
+  };
 
   useEffect(() => {
     async function loadOwnerGym() {
@@ -182,8 +234,8 @@ export default function OwnerDashboardPage() {
 
               {/* Dot Grid */}
               <div className="mt-4 grid grid-cols-12 gap-1.5" aria-hidden="true">
-                {OCCUPANCY_DOTS.map((colorClass, idx) => (
-                  <span key={idx} className={`h-2.5 w-2.5 rounded-full ${colorClass}`} />
+                {occupancyDots.map((colorClass, idx) => (
+                  <span key={idx} className={`h-2.5 w-2.5 rounded-full transition-colors ${colorClass}`} />
                 ))}
               </div>
 
@@ -250,16 +302,40 @@ export default function OwnerDashboardPage() {
                 <p className="text-[#9CA399]">Masukkan NIM atau Scan Barcode KTM:</p>
                 <div className="mt-2 flex gap-2">
                   <input
-                    placeholder="Contoh: 1301223049"
+                    value={ktmInput}
+                    onChange={(e) => {
+                      setKtmInput(e.target.value);
+                      if (ktmResult) setKtmResult(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleCheckKtm();
+                    }}
+                    placeholder="Contoh: 1301213042"
+                    aria-label="NIM mahasiswa untuk cek KTM"
                     className="flex-1 rounded-lg border border-[#262A24] bg-[#141614] px-3 py-1.5 text-xs text-[#F4F5F3] outline-none focus:border-[#B8F552]"
                   />
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg bg-[#B8F552] text-[#0B0C0B] text-xs font-bold hover:bg-[#C8F872]"
+                    onClick={handleCheckKtm}
+                    className="px-3 py-1.5 rounded-lg bg-[#B8F552] text-[#0B0C0B] text-xs font-bold hover:bg-[#C8F872] cursor-pointer"
                   >
                     Cek
                   </button>
                 </div>
+                {ktmResult && (
+                  <p
+                    role="status"
+                    className={`mt-2.5 rounded-lg px-2.5 py-2 text-[11px] leading-relaxed ${
+                      ktmResult.status === "valid"
+                        ? "bg-[#B8F552]/15 text-[#B8F552] border border-[#B8F552]/30"
+                        : ktmResult.status === "expiring"
+                        ? "bg-[#F59E0B]/15 text-[#FCD34D] border border-[#F59E0B]/30"
+                        : "bg-[#EF4444]/15 text-[#FCA5A5] border border-[#EF4444]/30"
+                    }`}
+                  >
+                    {ktmResult.message}
+                  </p>
+                )}
               </div>
 
               <div className="mt-3 flex items-center justify-between text-[11px] text-[#7C8379]">
@@ -275,13 +351,17 @@ export default function OwnerDashboardPage() {
                 <div className="flex items-center justify-between py-1.5 border-b border-[#1E211D]">
                   <span className="text-[#7C8379]">Tarif Bulanan Mahasiswa</span>
                   <span className="font-bold text-[#F4F5F3] tabular-nums">
-                    {gym?.monthlyPrice ? `Rp ${gym.monthlyPrice}` : "Rp 95.000"}
+                    {gym?.monthlyPrice
+                      ? `Rp ${Number(gym.monthlyPrice).toLocaleString("id-ID")}`
+                      : "Rp 95.000"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-[#1E211D]">
                   <span className="text-[#7C8379]">Tarif Harian Normal</span>
                   <span className="font-semibold text-[#F4F5F3] tabular-nums">
-                    {gym?.dailyPrice ? `Rp ${gym.dailyPrice}` : "Rp 10.000"}
+                    {gym?.dailyPrice
+                      ? `Rp ${Number(gym.dailyPrice).toLocaleString("id-ID")}`
+                      : "Rp 10.000"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-[#1E211D]">

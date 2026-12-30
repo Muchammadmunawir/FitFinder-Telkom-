@@ -12,17 +12,22 @@ export default function StudentSavedPage() {
   const { savedIds } = useStudent();
   const [gymList, setGymList] = useState<Gym[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadGyms() {
+      setErrorMsg(null);
       try {
         const res = await fetch("/api/gyms");
         const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-          setGymList(json.data);
+        if (!res.ok || !json.success || !Array.isArray(json.data)) {
+          setErrorMsg(json.error || "Gagal memuat daftar gym tersimpan.");
+          return;
         }
+        setGymList(json.data);
       } catch (err) {
         console.error("Failed to load gyms:", err);
+        setErrorMsg("Terjadi gangguan koneksi ke server.");
       } finally {
         setLoading(false);
       }
@@ -58,6 +63,15 @@ export default function StudentSavedPage() {
             </Link>
           )}
         </div>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/15 p-4 text-xs font-semibold text-[#FCA5A5]"
+          >
+            {errorMsg}
+          </div>
+        )}
 
         {loading ? (
           <div className="rounded-2xl border border-[#242723] bg-[#141614] p-12 text-center text-xs text-[#9CA399]">

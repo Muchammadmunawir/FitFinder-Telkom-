@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { getSession, type AuthUser } from "@/lib/auth-session";
 import { Icon, type IconName } from "./Icon";
 
 type NavLink = {
@@ -28,6 +30,33 @@ export function AppHeader({ role }: { role: "student" | "owner" }) {
   const pathname = usePathname();
   const navLinks = role === "student" ? studentNavLinks : ownerNavLinks;
   const profileHref = role === "student" ? "/student/profile" : "/owner/profile";
+  const [sessionUser, setSessionUser] = useState<AuthUser | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSessionUser(getSession());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const displayName =
+    role === "owner"
+      ? sessionUser?.gyms?.[0]?.name || sessionUser?.name || "Mitra Gym"
+      : sessionUser?.name || "Mahasiswa";
+  const displaySubtitle =
+    role === "owner"
+      ? sessionUser?.email || "Owner Portal"
+      : sessionUser?.studentId
+      ? `NIM ${sessionUser.studentId}`
+      : "Tel-U Pass";
+  const avatarInitials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#1E211D] bg-[#0E100E]/95 backdrop-blur-md px-4 sm:px-6 lg:px-8">
@@ -110,24 +139,60 @@ export function AppHeader({ role }: { role: "student" | "owner" }) {
             <Icon name="search" size={16} />
           </Link>
 
-          <div
-            className="relative grid h-9 w-9 place-items-center rounded-lg border border-[#242723] bg-[#141614] text-[#9CA399]"
-            title="Notifikasi"
-            aria-label="Notifikasi"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setNotifOpen((prev) => !prev)}
+              aria-expanded={notifOpen}
+              aria-label="Notifikasi"
+              className="relative grid h-9 w-9 place-items-center rounded-lg border border-[#242723] bg-[#141614] text-[#9CA399] transition hover:border-[#383E34] hover:text-[#F4F5F3] cursor-pointer"
+              title="Notifikasi"
             >
-              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-            </svg>
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#B8F552]" />
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#B8F552]" />
+            </button>
+
+            {notifOpen && (
+              <div
+                role="status"
+                className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#242723] bg-[#141614] p-4 shadow-2xl z-50"
+              >
+                <div className="flex items-center justify-between border-b border-[#1E211D] pb-2">
+                  <p className="text-xs font-bold text-[#F4F5F3]">Notifikasi</p>
+                  <button
+                    type="button"
+                    onClick={() => setNotifOpen(false)}
+                    aria-label="Tutup notifikasi"
+                    className="text-[#7C8379] hover:text-[#F4F5F3] cursor-pointer"
+                  >
+                    <Icon name="x" size={14} />
+                  </button>
+                </div>
+                <div className="mt-3 space-y-2.5 text-xs">
+                  <div className="rounded-xl border border-[#242723] bg-[#0E100E] p-3">
+                    <p className="font-semibold text-[#B8F552]">
+                      {role === "owner" ? "Sinkronisasi Gym Aktif" : "Diskon KTM Tel-U Aktif"}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#9CA399] leading-relaxed">
+                      {role === "owner"
+                        ? "Perubahan harga, alat, dan fasilitas langsung tampil di pencarian mahasiswa."
+                        : "Tunjukkan KTM aktif saat berkunjung ke gym mitra untuk mendapatkan potongan harga."}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <Link
@@ -136,14 +201,14 @@ export function AppHeader({ role }: { role: "student" | "owner" }) {
             title="Buka Profil"
           >
             <div className="grid h-7 w-7 place-items-center rounded-lg bg-[#B8F552] text-xs font-bold text-[#0B0C0B]">
-              {role === "owner" ? "TP" : "TU"}
+              {avatarInitials}
             </div>
-            <div className="hidden text-left sm:block">
-              <p className="text-xs font-bold text-[#F4F5F3] leading-tight">
-                {role === "owner" ? "Titan Power" : "Mahasiswa"}
+            <div className="hidden text-left sm:block max-w-[140px]">
+              <p className="text-xs font-bold text-[#F4F5F3] leading-tight truncate">
+                {displayName}
               </p>
-              <p className="text-[10px] text-[#7C8379] leading-tight">
-                {role === "owner" ? "Mitra Sukabirus" : "Tel-U Pass"}
+              <p className="text-[10px] text-[#7C8379] leading-tight truncate">
+                {displaySubtitle}
               </p>
             </div>
           </Link>

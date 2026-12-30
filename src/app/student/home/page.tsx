@@ -65,15 +65,15 @@ const OCCUPANCY_DOTS = Array.from({ length: 48 }, (_, idx) => {
   return "bg-[#2A2E28]";
 });
 
-const QUICK_EQUIPMENT_TAGS = [
+const QUICK_EQUIPMENT_TAGS: Array<{ label: string; filter: StudentFilter | null }> = [
   { label: "Semua", filter: null },
-  { label: "Squat Rack", filter: "squat-rack" as StudentFilter },
-  { label: "Olympic Barbell", filter: "olympic-barbell" as StudentFilter },
-  { label: "Dumbbell 40kg", filter: "heavy-dumbbells" as StudentFilter },
-  { label: "Smith Machine", filter: "smith-machine" as StudentFilter },
-  { label: "Calisthenics", filter: "calisthenics-rig" as StudentFilter },
-  { label: "Motor Safe", filter: "motor-parking" as StudentFilter },
-  { label: "Full AC", filter: "ac" as StudentFilter },
+  { label: "Squat Rack", filter: "equipment_rack" },
+  { label: "Olympic Barbell", filter: "equipment_olympic_barbell" },
+  { label: "Dumbbell", filter: "equipment_dumbbells" },
+  { label: "Smith Machine", filter: "equipment_smith_machine" },
+  { label: "Calisthenics", filter: "equipment_pullup_dip" },
+  { label: "Parkir Motor", filter: "access_motorbike" },
+  { label: "Full AC", filter: "facility_ac" },
 ];
 
 export default function StudentHomePage() {
@@ -84,10 +84,12 @@ export default function StudentHomePage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [gymList, setGymList] = useState<Gym[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isEmptyStateAlternative, setIsEmptyStateAlternative] = useState(false);
 
   const fetchGyms = useCallback(async () => {
     setLoading(true);
+    setErrorMsg(null);
     try {
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
@@ -134,12 +136,20 @@ export default function StudentHomePage() {
       const res = await fetch(`/api/gyms?${params.toString()}`);
       const json = await res.json();
 
-      if (json.success && Array.isArray(json.data)) {
-        setGymList(json.data);
-        setIsEmptyStateAlternative(Boolean(json.isEmptyStateAlternative));
+      if (!res.ok || !json.success || !Array.isArray(json.data)) {
+        setErrorMsg(json.error || "Gagal memuat data gym dari server.");
+        setGymList([]);
+        setIsEmptyStateAlternative(false);
+        return;
       }
+
+      setGymList(json.data);
+      setIsEmptyStateAlternative(Boolean(json.isEmptyStateAlternative));
     } catch (error) {
       console.error("Failed to load gyms from API:", error);
+      setErrorMsg("Terjadi gangguan koneksi ke server.");
+      setGymList([]);
+      setIsEmptyStateAlternative(false);
     } finally {
       setLoading(false);
     }
@@ -161,9 +171,25 @@ export default function StudentHomePage() {
   };
 
   const resetFilters = () => setActiveFilters([]);
+  const resetAllSearch = () => {
+    setQuery("");
+    setLocation("ALL");
+    setActiveFilters([]);
+  };
+
+  const monthlyPrices = gymList
+    .map((g) => g.monthlyPrice ?? (Number(g.monthly.replace(/\D/g, "")) || 0))
+    .filter((price) => price > 0);
+  const avgMonthlyPrice =
+    monthlyPrices.length > 0
+      ? Math.round(monthlyPrices.reduce((sum, price) => sum + price, 0) / monthlyPrices.length / 1000)
+      : null;
+  const minMonthlyPrice =
+    monthlyPrices.length > 0 ? Math.round(Math.min(...monthlyPrices) / 1000) : null;
+  const topGym = gymList.length > 0 ? gymList[0] : null;
 
   const studentName = profile?.name || "Arya Pratama";
-  const studentNim = profile?.studentId || "1301223049";
+  const studentNim = profile?.studentId || "1301210000";
 
   return (
     <StudentLayout>
@@ -244,28 +270,38 @@ export default function StudentHomePage() {
             <div className="rounded-2xl border border-[#242723] bg-[#141614] p-4 flex flex-col justify-between">
               <p className="text-xs text-[#9CA399]">Rata-rata Tarif Mahasiswa</p>
               <div className="my-1">
-                <p className="text-xl font-bold text-[#F4F5F3] tabular-nums">Rp 120rb</p>
+                <p className="text-xl font-bold text-[#F4F5F3] tabular-nums">
+                  {avgMonthlyPrice !== null ? `Rp ${avgMonthlyPrice}rb` : "Rp 120rb"}
+                </p>
                 <p className="text-[11px] font-medium text-[#B8F552]">-18% diskon KTM Tel-U</p>
               </div>
-              <p className="text-[10px] text-[#7C8379]">Termurah mulai Rp 95rb</p>
+              <p className="text-[10px] text-[#7C8379]">
+                {minMonthlyPrice !== null ? `Termurah mulai Rp ${minMonthlyPrice}rb` : "Termurah mulai Rp 95rb"}
+              </p>
             </div>
 
             <div className="rounded-2xl border border-[#242723] bg-[#141614] p-4 flex flex-col justify-between">
               <p className="text-xs text-[#9CA399]">Gym Terdekat Kampus</p>
               <div className="my-1">
-                <p className="text-xl font-bold text-[#F4F5F3] tabular-nums">300 m</p>
-                <p className="text-[11px] font-medium text-[#F4F5F3]">Atlas Fit Club</p>
+                <p className="text-xl font-bold text-[#F4F5F3] tabular-nums">450 m</p>
+                <p className="text-[11px] font-medium text-[#F4F5F3]">Barbell House</p>
               </div>
-              <p className="text-[10px] text-[#7C8379]">Gate Utama Sukapura</p>
+              <p className="text-[10px] text-[#7C8379]">Gate 2 Sukapura</p>
             </div>
 
             <div className="rounded-2xl border border-[#242723] bg-[#141614] p-4 flex flex-col justify-between">
               <p className="text-xs text-[#9CA399]">Match Tertinggi</p>
               <div className="my-1">
-                <p className="text-xl font-bold text-[#B8F552] tabular-nums">98% Cocok</p>
-                <p className="text-[11px] font-medium text-[#C5CBC0]">Barbell House</p>
+                <p className="text-xl font-bold text-[#B8F552] tabular-nums">
+                  {topGym ? `${topGym.match}% Cocok` : "—"}
+                </p>
+                <p className="text-[11px] font-medium text-[#C5CBC0] truncate">
+                  {topGym ? topGym.name : "Belum ada hasil"}
+                </p>
               </div>
-              <p className="text-[10px] text-[#7C8379]">4 Squat Racks + Barbell</p>
+              <p className="text-[10px] text-[#7C8379] truncate">
+                {topGym?.tags[0] ?? "Sesuaikan filter pencarian"}
+              </p>
             </div>
 
             <div className="rounded-2xl border border-[#242723] bg-[#141614] p-4 flex flex-col justify-between">
@@ -406,18 +442,51 @@ export default function StudentHomePage() {
           </span>
         </div>
 
+        {errorMsg && (
+          <div
+            role="alert"
+            className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/15 p-4 text-xs text-[#FCA5A5]"
+          >
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={fetchGyms}
+              className="shrink-0 rounded-lg border border-[#EF4444]/40 px-3 py-1 font-semibold text-[#F4F5F3] hover:bg-[#EF4444]/20 cursor-pointer"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
         {/* Gyms Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {gymList.map((gym) => (
-            <div key={gym.id} id={`gym-${gym.id}`}>
-              <GymCard
-                gym={gym}
-                showMatchScore={true}
-                recommendation={getRecommendation(gym, activeFilters)}
-              />
-            </div>
-          ))}
-        </div>
+        {!loading && gymList.length === 0 && !errorMsg ? (
+          <div className="rounded-2xl border border-dashed border-[#242723] bg-[#141614] p-12 text-center">
+            <Icon name="search" size={28} className="mx-auto mb-3 text-[#7C8379]" />
+            <p className="text-base font-bold text-[#F4F5F3]">Tidak ada gym yang cocok</p>
+            <p className="mx-auto mt-1 max-w-md text-xs text-[#9CA399]">
+              Coba ubah kata kunci pencarian, pilih kawasan lain, atau reset filter alat yang aktif.
+            </p>
+            <button
+              type="button"
+              onClick={resetAllSearch}
+              className="mt-5 rounded-xl bg-[#B8F552] px-5 py-2.5 text-xs font-bold text-[#0B0C0B] hover:bg-[#C8F872] transition cursor-pointer"
+            >
+              Reset Pencarian &amp; Filter
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {gymList.map((gym) => (
+              <div key={gym.id} id={`gym-${gym.id}`}>
+                <GymCard
+                  gym={gym}
+                  showMatchScore={true}
+                  recommendation={getRecommendation(gym, activeFilters)}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </main>
     </StudentLayout>
   );

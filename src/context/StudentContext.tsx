@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { getSession } from "@/lib/auth-session";
 
 export type StudentProfile = {
   name: string;
@@ -29,19 +30,57 @@ const defaultProfile: StudentProfile = {
 
 const StudentContext = createContext<StudentContextValue | null>(null);
 
+function safeParseJson<T>(raw: string | null): T | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
 export function StudentProvider({ children }: { children: ReactNode }) {
   const hydrated = useRef(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [profile, setProfile] = useState<StudentProfile>(defaultProfile);
 
   useEffect(() => {
-    const storedSavedIds = window.localStorage.getItem("fitfinder-saved-gyms");
-    const storedProfile = window.localStorage.getItem("fitfinder-student-profile");
-    const parsedSavedIds = storedSavedIds ? JSON.parse(storedSavedIds) as string[] : null;
-    const parsedProfile = storedProfile ? { ...defaultProfile, ...JSON.parse(storedProfile) } : null;
+    const rawSaved = safeParseJson<unknown>(window.localStorage.getItem("fitfinder-saved-gyms"));
+    const parsedSavedIds = Array.isArray(rawSaved)
+      ? rawSaved.filter((item): item is string => typeof item === "string")
+      : null;
+
+    const storedProfile = safeParseJson<Partial<StudentProfile>>(
+      window.localStorage.getItem("fitfinder-student-profile")
+    );
+    const session = getSession();
+    const sessionProfile: Partial<StudentProfile> | null =
+      session && session.role === "student"
+        ? {
+            name: session.name || undefined,
+            email: session.email || undefined,
+            studentId: session.studentId || undefined,
+            program: session.program || undefined,
+            phone: session.phone || undefined,
+            avatar: session.avatar || undefined,
+          }
+        : null;
+
+    // Prefer stored edits only if they belong to the currently logged-in student
+    const matchingStored =
+      storedProfile && (!sessionProfile?.email || storedProfile.email === sessionProfile.email)
+        ? storedProfile
+        : null;
+
+    const nextProfile: StudentProfile = {
+      ...defaultProfile,
+      ...(sessionProfile ?? {}),
+      ...(matchingStored ?? {}),
+    };
+
     const timer = window.setTimeout(() => {
       if (parsedSavedIds) setSavedIds(parsedSavedIds);
-      if (parsedProfile) setProfile(parsedProfile);
+      setProfile(nextProfile);
       hydrated.current = true;
     }, 0);
     return () => window.clearTimeout(timer);

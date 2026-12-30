@@ -14,9 +14,11 @@ type MasterEquipment = { id: number; equipmentName: string };
 
 const availableFacilitiesList = [
   { label: "Motor Area", detail: "Tempat parkir motor aman & luas", icon: "map-pin" as const },
+  { label: "Car Parking", detail: "Area parkir mobil untuk pengunjung & member", icon: "map-pin" as const },
   { label: "AC", detail: "Pendingin ruangan di seluruh area latihan", icon: "cloud" as const },
   { label: "Hot Shower", detail: "Kamar mandi bersih dengan air hangat", icon: "grid" as const },
   { label: "Locker", detail: "Loker penyimpanan barang dengan gembok", icon: "lock" as const },
+  { label: "Wi-Fi", detail: "Akses internet Wi-Fi untuk member aktif", icon: "cloud" as const },
   { label: "Water Refill", detail: "Dispenser air minum gratis untuk member", icon: "cloud" as const },
   { label: "Chalk Allowed", detail: "Lifting chalk diperbolehkan untuk powerlifting", icon: "spark" as const },
 ];
@@ -103,12 +105,30 @@ export default function OwnerProfileEditPage() {
   const saveChanges = async () => {
     if (!gymId) return;
     setErrorMsg(null);
+
+    const cleanDaily = Number(daily.replace(/\D/g, ""));
+    const cleanMonthly = Number(monthly.replace(/\D/g, ""));
+
+    if (!gymName.trim()) {
+      setErrorMsg("Nama gym tidak boleh kosong.");
+      return;
+    }
+    if (!Number.isFinite(cleanDaily) || cleanDaily <= 0) {
+      setErrorMsg("Tarif harian harus diisi dengan angka lebih dari 0.");
+      return;
+    }
+    if (!Number.isFinite(cleanMonthly) || cleanMonthly <= 0) {
+      setErrorMsg("Tarif bulanan mahasiswa harus diisi dengan angka lebih dari 0.");
+      return;
+    }
+    if (!openingHours.trim() || !closingHours.trim()) {
+      setErrorMsg("Jam buka dan jam tutup wajib diisi.");
+      return;
+    }
+
     setSaving(true);
 
     try {
-      const cleanDaily = Number(daily.replace(/\D/g, ""));
-      const cleanMonthly = Number(monthly.replace(/\D/g, ""));
-
       const res = await fetch("/api/owner/gym", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },

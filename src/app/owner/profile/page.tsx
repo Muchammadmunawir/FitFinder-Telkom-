@@ -154,7 +154,7 @@ export default function OwnerProfilePage() {
                 </span>
                 <div>
                   <h3 className="font-bold text-sm text-[#F4F5F3]">Keamanan Akun Mitra</h3>
-                  <p className="text-xs text-[#7C8379]">Akses terenkripsi token sesi HTTP-only.</p>
+                  <p className="text-xs text-[#7C8379]">Kelola sesi login aktif untuk portal pengelola gym.</p>
                 </div>
               </div>
 

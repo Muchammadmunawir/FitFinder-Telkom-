@@ -7,22 +7,17 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { setSession } from "@/lib/auth-session";
-import { useStudent } from "@/context/StudentContext";
 
 type Role = "student" | "owner";
 type Mode = "login" | "register";
 
 export function AuthShell({ role, mode }: { role: Role; mode: Mode }) {
   const router = useRouter();
-  let studentContext: ReturnType<typeof useStudent> | null = null;
-  try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    studentContext = useStudent();
-  } catch {
-    studentContext = null;
-  }
 
   const [fullName, setFullName] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [program, setProgram] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -30,6 +25,7 @@ export function AuthShell({ role, mode }: { role: Role; mode: Mode }) {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const isLogin = mode === "login";
   const loginHref = role === "student" ? "/auth/login-student" : "/auth/login-owner";
@@ -75,12 +71,6 @@ export function AuthShell({ role, mode }: { role: Role; mode: Mode }) {
         }
 
         setSession(data.user);
-        if (data.user.role === "student" && studentContext) {
-          studentContext.updateProfile({
-            name: data.user.name,
-            email: data.user.email,
-          });
-        }
 
         setSuccessMsg("Berhasil masuk! Mengarahkan ke dashboard...");
         window.setTimeout(() => router.push(destination), 450);
@@ -89,10 +79,13 @@ export function AuthShell({ role, mode }: { role: Role; mode: Mode }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            name: fullName,
-            email,
+            name: fullName.trim(),
+            email: email.trim(),
             password,
             role,
+            studentId: role === "student" ? studentId.trim() || undefined : undefined,
+            program: role === "student" ? program.trim() || undefined : undefined,
+            phone: phone.trim() || undefined,
           }),
         });
         const data = await res.json();
@@ -279,6 +272,24 @@ export function AuthShell({ role, mode }: { role: Role; mode: Mode }) {
             </div>
           )}
 
+          {/* Info Banner (e.g. Forgot Password) */}
+          {infoMsg && (
+            <div
+              role="status"
+              className="mb-4 flex items-start justify-between gap-2 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 p-3.5 text-xs text-[#BAE6FD]"
+            >
+              <span>{infoMsg}</span>
+              <button
+                type="button"
+                onClick={() => setInfoMsg(null)}
+                aria-label="Tutup pesan"
+                className="shrink-0 text-[#7DD3FC] hover:text-[#F4F5F3] cursor-pointer"
+              >
+                <Icon name="x" size={14} />
+              </button>
+            </div>
+          )}
+
           {/* Main Auth Form */}
           <form
             onSubmit={submit}
@@ -305,6 +316,35 @@ export function AuthShell({ role, mode }: { role: Role; mode: Mode }) {
                   placeholder={role === "student" ? "student@telkomuniversity.ac.id" : "owner@fitfinder.id"}
                   required
                 />
+                {role === "student" && (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Input
+                      label="NIM / Student ID"
+                      icon="id-card"
+                      name="studentId"
+                      value={studentId}
+                      onChange={(e) => setStudentId(e.target.value)}
+                      placeholder="1301223049"
+                    />
+                    <Input
+                      label="Program Studi"
+                      icon="building"
+                      name="program"
+                      value={program}
+                      onChange={(e) => setProgram(e.target.value)}
+                      placeholder="S1 Informatika"
+                    />
+                  </div>
+                )}
+                <Input
+                  label="Nomor WhatsApp (Opsional)"
+                  icon="phone"
+                  name="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+62 812-3456-7890"
+                />
               </div>
             )}
 
@@ -315,7 +355,15 @@ export function AuthShell({ role, mode }: { role: Role; mode: Mode }) {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C8379]">
                       {role === "student" ? "EMAIL MAHASISWA TELKOM" : "BUSINESS EMAIL"}
                     </span>
-                    <button type="button" className="text-xs text-[#7C8379] hover:text-[#B8F552] transition">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setInfoMsg(
+                          "Fitur reset password otomatis sedang disiapkan. Untuk saat ini, silakan hubungi admin FitFinder Telkom atau gunakan tombol kredensial demo di bawah."
+                        )
+                      }
+                      className="text-xs text-[#7C8379] hover:text-[#B8F552] transition cursor-pointer"
+                    >
                       Lupa password?
                     </button>
                   </div>

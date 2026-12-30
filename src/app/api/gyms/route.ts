@@ -22,17 +22,26 @@ export async function GET(request: NextRequest) {
     const requestedFacilities = facilitiesParam
       ? facilitiesParam.split(",").map((value) => value.trim()).filter(Boolean)
       : [];
-    const minBudget = minBudgetParam ? Number(minBudgetParam) : undefined;
-    const maxBudget = maxBudgetParam ? Number(maxBudgetParam) : undefined;
+    const parsedMinBudget = minBudgetParam ? Number(minBudgetParam) : undefined;
+    const parsedMaxBudget = maxBudgetParam ? Number(maxBudgetParam) : undefined;
+    const minBudget = parsedMinBudget !== undefined && Number.isFinite(parsedMinBudget) ? parsedMinBudget : undefined;
+    const maxBudget = parsedMaxBudget !== undefined && Number.isFinite(parsedMaxBudget) ? parsedMaxBudget : undefined;
 
     const whereClause: { locationZone?: LocationZone } = {};
     if (locationParam !== "ALL") {
+      const normalizedLocation = locationParam.toLowerCase().replace(/\s+/g, "_");
       const matchedZone = Object.values(LocationZone).find(
-        (zone) => zone.toLowerCase() === locationParam.toLowerCase().replace(/\s+/g, "_")
+        (zone) => zone.toLowerCase() === normalizedLocation
       );
-      if (matchedZone) {
-        whereClause.locationZone = matchedZone;
+      if (!matchedZone) {
+        return NextResponse.json({
+          success: true,
+          totalCount: 0,
+          isEmptyStateAlternative: false,
+          data: [],
+        });
       }
+      whereClause.locationZone = matchedZone;
     }
 
     const allGyms = await prisma.gym.findMany({
